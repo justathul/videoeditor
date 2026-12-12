@@ -1,0 +1,6 @@
+flask>=3
+numpy>=1.26
+yt-dlp>=2026.12.6
+
+# Optional, for automatic captions:
+# faster-whisper>=1.2

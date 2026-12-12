@@ -1,0 +1,23 @@
+# Your library: streamer approvals, videos, voice recordings and finished Shorts
+/data/
+/test-output/
+
+# Never commit media or sign-in files
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.ts
+*.flv
+*.wav
+cookies*.txt
+.env*
+
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clip Desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232447f0'/%3E%3Crect x='11' y='6' width='10' height='20' rx='2' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M21 20v-2a4 4 0 0 0-3-3.9M15.5 4.2a4 4 0 0 1 0 7.6"/><circle cx="9.5" cy="8" r="4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.8M14.5 14.5 20 20M8.5 8.2 12 12"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<aside id="rail">
+  <h1><span aria-hidden="true"></span>Clip Desk</h1>
+  <nav aria-label="Main">
+    <a href="#streamers"><svg><use href="#i-people"/></svg>Streamers</a>
+    <a href="#videos"><svg><use href="#i-video"/></svg>Videos</a>
+    <a href="#clips"><svg><use href="#i-cut"/></svg>Clips</a>
+  </nav>
+  <div id="railfoot"><button id="folder"><svg><use href="#i-folder"/></svg>Shorts folder</button><p class="dim" id="disk"></p></div>
+</aside>
+
+<main>
+  <div id="streamers" class="page" hidden>
+    <header><h2>Streamers</h2><p class="dim">Only people who approved you. Clip Desk won't use anyone else's videos.</p></header>
+    <div class="split">
+      <div id="slist"></div>
+      <form class="panel" id="sform">
+        <h3>Add a streamer</h3>
+        <label><span>Kick name or channel link</span><input name="slug" required autocomplete="off"></label>
+        <label><span>Display name (optional)</span><input name="name" autocomplete="off"></label>
+        <label><span>Where the approval is saved</span><input name="proof" required autocomplete="off"><small>For example: WhatsApp message, 12 Dec</small></label>
+        <label><span>Approval ends on (optional)</span><input name="expires" type="date"></label>
+        <label class="check"><input type="checkbox" name="confirmed"><span>This streamer approved me posting their clips on YouTube</span></label>
+        <label class="check"><input type="checkbox" name="monetise"><span>They also agreed that I can earn money from the clips</span></label>
+        <button class="go">Add streamer</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="videos" class="page" hidden>
+    <header><h2>Videos</h2><p class="dim">Each video is searched for loud reactions as soon as it arrives.</p></header>
+    <div class="split">
+      <div id="vlist"></div>
+      <form class="panel" id="vform">
+        <h3>Get a video</h3>
+        <fieldset class="seg"><legend>Source</legend>
+          <label><input type="radio" name="kind" value="vod" checked><span>Kick link</span></label>
+          <label><input type="radio" name="kind" value="live"><span>Record live</span></label>
+          <label><input type="radio" name="kind" value="file"><span>My file</span></label>
+        </fieldset>
+        <label><span>Streamer</span><select name="streamer" id="vstreamer"></select></label>
+        <label data-kind="vod"><span>Link to a past stream or clip</span><input name="url" placeholder="https://kick.com/name/videos/..." autocomplete="off"></label>
+        <div data-kind="file" hidden><label><span>File</span><input name="path" id="path" autocomplete="off"></label><button type="button" id="pick">Choose file</button></div>
+        <label data-kind="vod live"><span>Quality</span><select name="height"><option value="1080">1080p, about 3 GB an hour</option><option value="720">720p, about 1.5 GB an hour</option></select></label>
+        <button class="go" id="getvideo">Get video</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="clips" class="page" hidden>
+    <div id="noclip" class="empty"><h2>No clips yet</h2><p>Get a video first. Its best moments will appear here, ready to edit.</p><a class="btn go" href="#videos">Get a video</a></div>
+    <div id="editor">
+      <div id="picker">
+        <label><span>Video</span><select id="cvideo"></select></label>
+        <div id="clist"></div>
+        <form class="row" id="addform"><label><span>Add a clip at</span><input id="addat" placeholder="1:23:45" autocomplete="off"></label><button>Add</button></form>
+      </div>
+
+      <div id="work">
+        <div class="stage"><video id="player" preload="auto" playsinline></video><div id="cambox" hidden></div><div id="draw" hidden></div></div>
+        <div id="trim">
+          <div id="track"><i id="range"></i><i id="head"></i>
+            <input type="range" id="tstart" step="0.1" aria-label="Clip start"><input type="range" id="tend" step="0.1" aria-label="Clip end"></div>
+          <div class="row">
+            <button id="playclip"><svg><use href="#i-play"/></svg><b>Play clip</b></button>
+            <label class="inline"><span>Start</span><input id="start"></label><label class="inline"><span>End</span><input id="end"></label>
+            <span class="dim" id="len"></span>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Clip settings" id="tabs">
+          <button role="tab" id="t-look" aria-controls="p-look">Look</button><button role="tab" id="t-caps" aria-controls="p-caps">Captions</button><button role="tab" id="t-voice" aria-controls="p-voice">Your voice</button>
+        </div>
+        <section role="tabpanel" id="p-look" aria-labelledby="t-look">
+          <label><span>Hook</span><input id="hook" maxlength="120" autocomplete="off"><small>Big text on screen for the first 4 seconds. Give people a reason to stay.</small></label>
+          <fieldset class="layouts"><legend>Layout</legend>
+            <label><input type="radio" name="layout" value="blur"><i class="l-blur"></i><span>Full picture</span></label>
+            <label><input type="radio" name="layout" value="crop"><i class="l-crop"></i><span>Zoomed in</span></label>
+            <label><input type="radio" name="layout" value="cam"><i class="l-cam"></i><span>Facecam on top</span></label>
+          </fieldset>
+          <p id="camrow"><button id="drawcam">Draw box around facecam</button></p>
+          <label id="focusrow"><span>Crop position, left to right</span><input type="range" id="focus" min="0" max="1" step="0.01"></label>
+        </section>
+        <section role="tabpanel" id="p-caps" aria-labelledby="t-caps" hidden>
+          <div class="row"><label><span>Spoken language</span><select id="lang"><option value="">Detect</option><option value="en">English</option><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ar">Arabic</option><option value="es">Spanish</option></select></label><button id="auto">Write captions</button><button id="addcap">Add a line here</button></div>
+          <p class="dim" id="capnote" hidden>Writing captions automatically needs a one-time install: close Clip Desk, run install-captions.bat, then start again.</p>
+          <div id="caps"></div>
+        </section>
+        <section role="tabpanel" id="p-voice" aria-labelledby="t-voice" hidden>
+          <p>Say what you think about the moment. YouTube can refuse to pay channels that only repost clips, even with the streamer's approval.</p>
+          <div class="row"><button id="rec"><svg><use href="#i-mic"/></svg><b>Record voice</b></button><button id="delvoice">Remove</button></div>
+          <audio id="voice" controls></audio>
+          <label id="atrow"><span>Voice starts at (seconds into the clip)</span><input id="voiceat" type="number" min="0" max="180" step="0.5"></label>
+        </section>
+      </div>
+
+      <div id="result">
+        <div class="phone"><canvas id="live" width="540" height="960" role="img" aria-label="Live preview of the Short"></canvas><video id="out" controls playsinline hidden></video></div>
+        <p id="cnote" role="status"></p>
+        <div id="bar" hidden><i></i></div>
+        <button class="go big" id="make">Make Short</button>
+        <div id="done" hidden>
+          <label><span>Title</span><input id="title"></label><button id="ctitle">Copy title</button>
+          <label><span>Description</span><textarea id="desc" rows="5"></textarea></label><button id="cdesc">Copy description</button>
+          <p><a href="https://studio.youtube.com" target="_blank" rel="noopener">Upload in YouTube Studio</a></p>
+        </div>
+        <button class="quiet" id="drop">Delete this clip</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="ask"><form method="dialog"><h3 id="askt"></h3><p id="askp"></p>
+  <div id="askf"><label><span>Seconds per clip</span><input id="asklen" type="number" min="8" max="170" value="35"></label><label><span>Most clips to find</span><input id="askn" type="number" min="1" max="50" value="12"></label></div>
+  <div class="row"><button value="ok" class="go" id="askok"></button><button value="no" formnovalidate>Cancel</button></div></form></dialog>
+<div id="toast" role="alert" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
