@@ -4,6 +4,8 @@ Turn Kick streams into YouTube Shorts, with the streamer's permission. Clip Desk
 
 It runs on your own Windows PC. There is no account and no monthly fee.
 
+**[See the Clip Desk page](https://justathul.github.io/videoeditor/)**
+
 ![The Clip Desk editor](docs/screenshot.png)
 
 ## What it does
