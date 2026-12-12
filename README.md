@@ -4,8 +4,8 @@ Turn Kick streams into YouTube Shorts, with the streamer's permission. Clip Desk
 
 There are two versions. Both are free and need no account.
 
-- **[Web editor](https://justathul.github.io/videoeditor/)**: nothing to install. Open a video file in Chrome or Edge and make Shorts in the browser. The video is never uploaded.
-- **Windows version**: also downloads Kick videos and records live streams. See [Install](#install).
+- **[Web editor](https://justathul.github.io/videoeditor/)**: nothing to install. Open a video file or paste a Kick clip link in Chrome or Edge and make Shorts in the browser. The video is never uploaded.
+- **Windows version**: also downloads full Kick videos and records live streams. See [Install](#install).
 
 ![The Clip Desk editor](docs/screenshot.png)
 
@@ -39,6 +39,8 @@ An NVIDIA graphics card is used for faster exports when there is one.
 The files are in `docs` and are published to GitHub Pages on every push. It uses [Mediabunny](https://mediabunny.dev) (MPL-2.0, included in `docs/vendor`) to read and write video. Automatic captions load [Transformers.js](https://github.com/huggingface/transformers.js) and a Whisper model from the internet on first use, and then run on your computer.
 
 `docs/style.css` is a copy of `static/style.css`. Change both together.
+
+Kick lets other websites read clips but not full stream videos. For a full video link, the website opens the Windows version with the link filled in.
 
 ## Good to know
 

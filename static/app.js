@@ -49,6 +49,17 @@ function ask(title, text, ok, fields) {
 
 // ---------- pages ----------
 function route() {
+  if (location.hash.startsWith('#link=')) { // sent here by the website: fill in the form, and let the person start it
+    let link = ''; try { link = decodeURIComponent(location.hash.slice(6)) } catch { }
+    history.replaceState(null, '', '#videos');
+    const slug = link.match(/^https:\/\/kick\.com\/([\w-]+)\//)?.[1].toLowerCase();
+    if (slug) {
+      document.querySelector('[name=kind][value=vod]').click(); $('vform').elements.url.value = link;
+      const s = Object.values(S?.streamers ?? {}).find(s => s.slug === slug);
+      if (s && !s.blocked) $('vstreamer').value = s.id;
+      else { $('sform').elements.slug.value = slug; history.replaceState(null, '', '#streamers'); toast(`Add ${slug} and their approval first. The link is ready under Videos.`) }
+    }
+  }
   const page = ['streamers', 'videos', 'clips'].find(p => location.hash === '#' + p) || 'streamers';
   all('.page').forEach(p => p.hidden = p.id !== page);
   all('nav a').forEach(a => a.getAttribute('href') === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -88,6 +99,7 @@ function drawVideos() {
       ${v.status === 'recording' || (v.status === 'fetching' && v.kind === 'vod') ? `<button data-stop="${v.id}">Stop</button>` : ''}
       ${idle ? `<button class="quiet" data-delv="${v.id}">Delete</button>` : ''}
       ${idle && v.path ? `<button data-find="${v.id}">Search again</button>` : ''}
+      ${v.status === 'ready' && v.kind !== 'file' ? `<a class="btn" href="/media/${v.id}" download="${esc(v.title)}.mp4">Save video</a>` : ''}
       ${v.status === 'ready' ? `<button data-open="${v.id}">Edit clips</button>` : ''}</div>`;
   }).join('') || '<div class="empty"><h3>No videos yet</h3><p>Paste a Kick link, record a stream while it is live, or choose a file you already have.</p></div>');
 }

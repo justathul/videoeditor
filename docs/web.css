@@ -10,6 +10,7 @@ main{padding:28px;max-width:1500px;margin:auto}
 #drop{position:relative;display:grid;gap:4px;place-content:center;text-align:center;min-height:130px;padding:16px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;background:var(--raise);overflow-wrap:anywhere}
 #drop:hover,#drop.over{border-color:var(--go)}#drop.has{border-style:solid;border-color:var(--go)}
 #drop input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}#drop:focus-within{outline:3px solid var(--go);outline-offset:2px}
+#vodhelp{display:grid;gap:10px;padding:14px;border-radius:10px;background:var(--raise)}#vodhelp[hidden]{display:none}#vodhelp small{color:var(--dim)}
 #loadbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#loadbar i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:left;transition:transform .3s}
 #picker>.row{justify-content:space-between;align-items:center}
 #picker h2{font-size:20px}

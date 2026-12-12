@@ -1,4 +1,5 @@
 import { draw, exportShort, findMoments, loudness, openVideo, speechAudio, thumbnail } from './engine.js';
+import { downloadClip, parseLink } from './kick.js';
 
 const $ = id => document.getElementById(id);
 const all = (s, r = document) => [...r.querySelectorAll(s)];
@@ -53,27 +54,50 @@ $('forget').onclick = act(async () => {
   store.streamers = store.streamers.filter(s => s.slug !== $('who').value); remember(); drawStreamers();
 });
 let chosen = null;
-function choose(f) { chosen = f ?? null; $('dropname').textContent = f ? f.name : 'Choose a video or drop it here'; $('drop').classList.toggle('has', !!f) }
+function choose(f) { chosen = f ?? null; if (f) { $('link').value = ''; linkChanged() } $('dropname').textContent = f ? f.name : 'Choose a video or drop it here'; $('drop').classList.toggle('has', !!f) }
+function linkChanged() {
+  const l = parseLink($('link').value), full = !!l?.video;
+  $('vodhelp').hidden = !full; $('begin').hidden = full;
+  if (full) $('handoff').href = 'http://127.0.0.1:5077/#link=' + encodeURIComponent(l.video);
+  $('begin').textContent = l?.clip ? 'Download clip' : 'Find moments';
+  if (!l) return;
+  if (chosen) { choose(null); $('file').value = '' }
+  if (store.streamers.some(s => s.slug === l.slug)) { $('who').value = l.slug; whoChanged() }
+  else { $('who').value = ''; whoChanged(); $('slug').value = l.slug }
+}
+$('link').oninput = linkChanged;
 $('file').onchange = () => choose($('file').files[0]);
 for (const ev of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover'); if (ev === 'drop' && e.dataTransfer.files[0]) choose(e.dataTransfer.files[0]) });
 for (const ev of ['dragover', 'drop']) window.addEventListener(ev, e => e.preventDefault()); // a missed drop must not leave the page
 
 $('startform').onsubmit = act(async () => {
   let slug = $('who').value;
-  if (!chosen) throw Error('Choose a video first.');
-  if (!slug) {
+  const link = chosen ? null : parseLink($('link').value);
+  if (!chosen && !$('link').value.trim()) throw Error('Choose a video or paste a Kick link first.');
+  if (!chosen && !link?.clip) throw Error('Paste the link of one Kick clip, like https://kick.com/name/clips/...');
+  const same = s => { if (link && link.slug !== s) throw Error(`That link belongs to ${link.slug}, but the approval selected is from ${s}.`) };
+  if (slug) same(slug);
+  else {
     slug = $('slug').value.trim().replace(/^(https?:\/\/)?(www\.)?kick\.com\//i, '').split(/[/?#]/)[0].toLowerCase();
     if (!/^[\w-]{1,60}$/.test(slug)) throw Error("Enter the streamer's Kick name or channel link.");
+    same(slug);
     if (!$('proof').value.trim()) throw Error('Note where the approval is saved.');
     store.streamers = store.streamers.filter(s => s.slug !== slug).concat({ slug, proof: $('proof').value.trim() }); remember();
     $('slug').value = $('proof').value = ''; $('okbox').checked = false;
   }
   drawStreamers(slug);
-  $('begin').disabled = true; $('begin').textContent = 'Opening video';
-  try { await open(chosen, slug) } finally { $('begin').disabled = false; $('begin').textContent = 'Find moments'; $('loadbar').hidden = true; $('loadnote').textContent = '' }
+  $('begin').disabled = $('link').disabled = true; $('begin').textContent = link ? 'Downloading clip' : 'Opening video';
+  try {
+    let file = chosen;
+    if (link) {
+      $('loadbar').hidden = false; $('loadnote').textContent = 'Downloading from Kick';
+      file = await downloadClip(link, p => $('loadbar').firstElementChild.style.transform = `scaleX(${p})`);
+    }
+    await open(file, slug, !!link);
+  } finally { $('begin').disabled = $('link').disabled = false; linkChanged(); $('loadbar').hidden = true; $('loadnote').textContent = '' }
 });
 
-async function open(file, slug) {
+async function open(file, slug, isClip) {
   const v = await openVideo(file), key = `${file.name}|${file.size}`;
   const known = store.projects[key];
   db = null;
@@ -86,9 +110,11 @@ async function open(file, slug) {
   P = store.projects[key] = known ?? { clips: [] };
   P.used = Date.now(); P.slug = slug;
   for (const k of Object.keys(store.projects).sort((a, b) => store.projects[b].used - store.projects[a].used).slice(20)) delete store.projects[k];
-  if (!known && db) P.clips = findMoments(db, 12, 35).map(m => newClip(m.start, Math.min(m.end, v.duration), m.score));
+  if (!known && isClip) { P.clips = [newClip(0, Math.min(v.duration, 180))]; P.clips[0].edited = true } // a Kick clip is already one moment
+  else if (!known && db) P.clips = findMoments(db, 12, 35).map(m => newClip(m.start, Math.min(m.end, v.duration), m.score));
   remember();
   player.src = URL.createObjectURL(file);
+  $('savevideo').hidden = !isClip; $('savevideo').href = player.src; $('savevideo').download = file.name;
   $('start').hidden = true; $('editor').hidden = false; $('again').hidden = false; $('filename').textContent = file.name;
   E = null; select(sorted()[0]?.id);
   if (!P.clips.length) toast(v.audio ? 'No big reactions found. Add a clip by time.' : 'This video has no sound the browser can read. Add clips by time.');
@@ -99,8 +125,8 @@ const sorted = () => [...P.clips].sort((a, b) => (b.score ?? 101) - (a.score ?? 
 
 $('again').onclick = act(async () => {
   if (busy) throw Error('Wait for the current work to finish, or stop it.');
-  player.pause(); $('editor').hidden = true; $('start').hidden = false; $('again').hidden = true; $('filename').textContent = '';
-  choose(null); $('file').value = '';
+  player.pause(); $('editor').hidden = true; $('start').hidden = false; $('again').hidden = $('savevideo').hidden = true; $('filename').textContent = '';
+  choose(null); $('file').value = $('link').value = ''; linkChanged();
 });
 
 // ---------- clips ----------

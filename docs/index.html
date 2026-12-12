@@ -23,6 +23,7 @@
 <header id="top">
   <h1><span aria-hidden="true"></span>Clip Desk</h1>
   <p class="dim" id="filename"></p>
+  <a class="btn" id="savevideo" hidden>Save video</a>
   <button id="again" hidden>Open another video</button>
   <a href="desktop.html">Windows version</a>
 </header>
@@ -32,11 +33,15 @@
       <h2>Make Shorts from a stream, right here</h2>
       <p>Open a recording and Clip Desk finds the loud reactions. Trim them, add captions and your voice, then download finished vertical videos.</p>
       <p class="dim">Your video is never uploaded. All the work happens on this computer.</p>
-      <p class="dim">Have only a Kick link? This website cannot download from Kick, so ask the streamer for the file or use the <a href="desktop.html">Windows version</a>.</p>
+      <p class="dim">Kick clips download right here. Full stream videos need the free <a href="desktop.html">Windows version</a>, because Kick does not let other websites download them.</p>
     </div>
     <form class="panel" id="startform">
       <p class="bad" id="unsupported" hidden>This browser cannot make videos. Open this page in an up-to-date Chrome or Edge on a computer.</p>
       <label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropname">Choose a video or drop it here</strong><small>MP4 works best</small></label>
+      <label><span>Or paste a Kick link</span><input id="link" type="text" inputmode="url" placeholder="https://kick.com/name/clips/..." autocomplete="off"></label>
+      <div id="vodhelp" hidden><p>This is a full stream video. Clip Desk on your PC can download it.</p>
+        <div class="row"><a class="btn go" id="handoff">Open in Clip Desk</a><a class="btn" href="desktop.html#install">Install it first</a></div>
+        <small>Start Clip Desk with start.bat before you click Open.</small></div>
       <div id="whorow"><label><span>Streamer</span><select id="who"></select></label><div class="row"><p class="dim" id="whonote"></p><button type="button" class="quiet" id="forget">Remove</button></div></div>
       <div id="newwho">
         <label><span>Streamer's Kick name or link</span><input id="slug" autocomplete="off"></label>

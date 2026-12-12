@@ -199,7 +199,7 @@ def analyse(v, count, length):
         for m in moments:
             if not any(m["start"] < c["end"] and m["end"] > c["start"] for c in kept):
                 make_clip(v, m["start"], min(m["end"], v["duration"]), m["score"])
-        found = f"{len(moments)} moments found" if moments else "No big reactions found. Add clips by time."
+        found = f"{len(moments)} moment{'s' * (len(moments) != 1)} found" if moments else "No big reactions found. Add clips by time."
         update(v, status="ready", note=found)
 
 
