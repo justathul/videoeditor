@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Downloader</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #e8eaf0;
+    --muted: #9aa1b0; --accent: #ff4d4d; --accent2: #ff7a59; --ok: #3ecf8e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(1200px 600px at 50% -200px, #2a1416, var(--bg)); color: var(--text);
+    display: flex; justify-content: center; padding: 64px 16px;
+  }
+  main { width: 100%; max-width: 640px; }
+  h1 { font-size: 32px; margin: 0 0 6px; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  form { display: flex; gap: 8px; }
+  input[type=url] {
+    flex: 1; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 15px; outline: none;
+  }
+  input[type=url]:focus { border-color: var(--accent); }
+  button {
+    padding: 14px 20px; border: 0; border-radius: 12px; font-weight: 600; font-size: 15px; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .card { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .video { display: flex; gap: 16px; }
+  .video img { width: 180px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; background: #000; }
+  .video h2 { font-size: 17px; margin: 0 0 6px; line-height: 1.3; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .options { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .seg label { padding: 10px 14px; cursor: pointer; font-size: 14px; color: var(--muted); }
+  .seg input { display: none; }
+  .seg input:checked + span { color: var(--text); }
+  .seg label:has(input:checked) { background: #262a33; }
+  select {
+    padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #262a33;
+    color: var(--text); font-size: 14px;
+  }
+  .options button { margin-left: auto; padding: 10px 18px; }
+  .bar { height: 8px; background: #262a33; border-radius: 99px; overflow: hidden; margin-top: 18px; }
+  .bar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
+  .status { margin-top: 10px; font-size: 14px; color: var(--muted); min-height: 20px; }
+  .status.ok { color: var(--ok); }
+  .error { color: #ff8a8a; margin-top: 14px; font-size: 14px; }
+  .hidden { display: none; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; text-align: center; }
+  @media (max-width: 520px) { .video { flex-direction: column; } .video img { width: 100%; } form { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Video <span>Downloader</span></h1>
+  <p class="sub">Paste a YouTube link, pick a quality, and save it as MP4 or MP3.</p>
+
+  <form id="lookup">
+    <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." required autofocus>
+    <button id="go">Fetch</button>
+  </form>
+  <div id="err" class="error hidden"></div>
+
+  <section id="result" class="card hidden">
+    <div class="video">
+      <img id="thumb" alt="">
+      <div>
+        <h2 id="title"></h2>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="options">
+      <div class="seg">
+        <label><input type="radio" name="kind" value="video" checked><span>Video (MP4)</span></label>
+        <label><input type="radio" name="kind" value="audio"><span>Audio (MP3)</span></label>
+      </div>
+      <select id="quality"></select>
+      <button id="dl">Download</button>
+    </div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <footer>Runs on your computer. Only download videos you own or have permission to save.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let currentUrl = "";
+
+function showError(msg) { $("err").textContent = msg; $("err").classList.toggle("hidden", !msg); }
+function fmtTime(s) {
+  if (!s) return "";
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+
+$("lookup").addEventListener("submit", async e => {
+  e.preventDefault();
+  showError("");
+  $("result").classList.add("hidden");
+  $("go").disabled = true; $("go").textContent = "Fetching…";
+  try {
+    currentUrl = $("url").value.trim();
+    const info = await post("/api/info", { url: currentUrl });
+    $("thumb").src = info.thumbnail || "";
+    $("title").textContent = info.title;
+    $("meta").textContent = [info.uploader, fmtTime(info.duration)].filter(Boolean).join(" · ");
+    $("quality").innerHTML = '<option value="0">Best quality</option>' +
+      info.heights.map(h => `<option value="${h}">${h}p</option>`).join("");
+    $("fill").style.width = "0"; $("status").textContent = ""; $("status").className = "status";
+    $("result").classList.remove("hidden");
+  } catch (err) { showError(err.message); }
+  $("go").disabled = false; $("go").textContent = "Fetch";
+});
+
+document.querySelectorAll('input[name=kind]').forEach(r =>
+  r.addEventListener("change", () => { $("quality").disabled = r.value === "audio" && r.checked; }));
+
+$("dl").addEventListener("click", async () => {
+  const kind = document.querySelector('input[name=kind]:checked').value;
+  $("dl").disabled = true; showError("");
+  $("status").className = "status"; $("status").textContent = "Starting…";
+  try {
+    const { job } = await post("/api/download", { url: currentUrl, kind, height: $("quality").value });
+    poll(job);
+  } catch (err) { showError(err.message); $("dl").disabled = false; }
+});
+
+async function poll(job) {
+  const p = await (await fetch(`/api/progress/${job}`)).json();
+  $("fill").style.width = p.percent + "%";
+  if (p.status === "error") {
+    showError(p.error); $("status").textContent = ""; $("dl").disabled = false; return;
+  }
+  if (p.status === "done") {
+    $("status").textContent = "Done! Your download should start now.";
+    $("status").className = "status ok";
+    $("dl").disabled = false;
+    window.location.href = `/api/file/${job}`;
+    return;
+  }
+  $("status").textContent = p.status === "processing"
+    ? "Processing (merging / converting)…"
+    : `Downloading ${p.percent}%${p.speed ? " · " + p.speed : ""}${p.eta ? " · " + p.eta + " left" : ""}`;
+  setTimeout(() => poll(job), 700);
+}
+</script>
+</body>
+</html>
