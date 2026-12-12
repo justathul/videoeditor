@@ -3,91 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clip Desk: turn Kick streams into YouTube Shorts</title>
-<meta name="description" content="A free Windows tool that finds the loud moments in a Kick stream and turns them into captioned vertical Shorts, with the streamer's permission.">
-<meta property="og:title" content="Clip Desk">
-<meta property="og:description" content="Turn Kick streams into YouTube Shorts, with the streamer's permission.">
-<meta property="og:image" content="https://justathul.github.io/videoeditor/screenshot.png">
+<title>Clip Desk: make YouTube Shorts from Kick streams</title>
+<meta name="description" content="Open a stream recording, find its loud moments, and make captioned vertical Shorts in your browser. Nothing is uploaded.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232447f0'/%3E%3Crect x='11' y='6' width='10' height='20' rx='2' fill='white'/%3E%3C/svg%3E">
-<style>
-:root{color-scheme:light dark;--bg:#edf0f5;--panel:#fff;--line:#cdd4df;--text:#151a23;--dim:#556072;--go:#2447f0;--goink:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#11151c;--panel:#191f29;--line:#364153;--text:#eef2f8;--dim:#a2aec0;--go:#8fa6ff;--goink:#0d1430}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-.wrap{max-width:1080px;margin:auto;padding:0 24px}
-h1,h2,h3,p,ol,ul{margin:0}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:19px}
-.brand i{width:26px;height:26px;border-radius:6px;background:linear-gradient(90deg,transparent 33%,var(--goink) 33% 67%,transparent 67%) center/100% 62% no-repeat var(--go)}
-a{color:var(--go)}
-h1{font-size:clamp(36px,6vw,62px);line-height:1.06;font-weight:700;letter-spacing:-.02em;max-width:15ch;text-wrap:balance}
-h2{font-size:28px;line-height:1.2;margin-bottom:24px}
-h3{font-size:18px}
-.hero{padding:48px 0 40px;display:grid;gap:22px}
-.hero p{max-width:56ch;font-size:19px;color:var(--dim)}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-decoration:none;font-weight:600}
-.btn:hover{border-color:var(--text)}
-.go{background:var(--go);border-color:var(--go);color:var(--goink)}
-:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
-section{padding:64px 0 0}
-.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-.steps li{border-top:3px solid var(--go);padding-top:14px}
-.steps p,.notes li{color:var(--dim)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-.two>*{min-width:0}
-.install{padding-left:22px;display:grid;gap:14px}
-pre{margin:8px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font:15px/1.5 Consolas,monospace}
-.notes{padding-left:20px;display:grid;gap:12px}
-footer{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--dim);font-size:15px}
-@media(max-width:820px){.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:minmax(0,1fr);gap:48px}}
-@media(max-width:480px){.steps{grid-template-columns:1fr}.hero{padding-top:24px}}
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
 </head>
 <body>
-<div class="wrap">
-  <header><div class="brand"><i></i>Clip Desk</div><a href="https://github.com/justathul/videoeditor">View on GitHub</a></header>
-  <main>
-    <div class="hero">
-      <h1>Turn Kick streams into YouTube Shorts</h1>
-      <p>Clip Desk finds the loud reactions in a stream and helps you edit each one into a captioned vertical Short. It is free, runs on your own Windows PC, and only works with streamers who gave you permission.</p>
-      <div class="row"><a class="btn go" href="https://github.com/justathul/videoeditor/archive/refs/heads/main.zip">Download for Windows</a><a class="btn" href="#install">How to install</a></div>
+<svg hidden>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M21 20v-2a4 4 0 0 0-3-3.9M15.5 4.2a4 4 0 0 1 0 7.6"/><circle cx="9.5" cy="8" r="4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.8M14.5 14.5 20 20M8.5 8.2 12 12"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<header id="top">
+  <h1><span aria-hidden="true"></span>Clip Desk</h1>
+  <p class="dim" id="filename"></p>
+  <button id="again" hidden>Open another video</button>
+  <a href="desktop.html">Windows version</a>
+</header>
+<main>
+  <div id="start">
+    <div>
+      <h2>Make Shorts from a stream, right here</h2>
+      <p>Open a recording and Clip Desk finds the loud reactions. Trim them, add captions and your voice, then download finished vertical videos.</p>
+      <p class="dim">Your video is never uploaded. All the work happens on this computer.</p>
+      <p class="dim">Have only a Kick link? This website cannot download from Kick, so ask the streamer for the file or use the <a href="desktop.html">Windows version</a>.</p>
     </div>
-    <img class="shot" src="screenshot.png" width="800" height="500" alt="The Clip Desk editor: suggested clips on the left, the stream and trim handles in the middle, and a live vertical preview on the right">
-
-    <section>
-      <h2>From stream to Short</h2>
-      <ol class="steps">
-        <li><h3>Add the streamer</h3><p>Note where their approval is saved. Videos from anyone else are refused.</p></li>
-        <li><h3>Get the video</h3><p>Paste a Kick link, record a live stream, or choose a file.</p></li>
-        <li><h3>Pick a moment</h3><p>Clip Desk suggests the places where the sound suddenly jumps.</p></li>
-        <li><h3>Edit and save</h3><p>Add a hook, captions, facecam layout and your own voice, then upload it yourself.</p></li>
-      </ol>
-    </section>
-
-    <section class="two" id="install">
-      <div>
-        <h2>Install</h2>
-        <ol class="install">
-          <li>Install <a href="https://www.python.org/downloads/">Python 3.10 or newer</a>.</li>
-          <li>Install FFmpeg by running this in PowerShell:<pre>winget install Gyan.FFmpeg</pre></li>
-          <li>Download Clip Desk and extract the ZIP file.</li>
-          <li>Double-click <b>start.bat</b>. The first start installs what it needs.</li>
-          <li>For automatic captions, also run <b>install-captions.bat</b>. It downloads about 500 MB.</li>
-        </ol>
+    <form class="panel" id="startform">
+      <p class="bad" id="unsupported" hidden>This browser cannot make videos. Open this page in an up-to-date Chrome or Edge on a computer.</p>
+      <label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropname">Choose a video or drop it here</strong><small>MP4 works best</small></label>
+      <div id="whorow"><label><span>Streamer</span><select id="who"></select></label><div class="row"><p class="dim" id="whonote"></p><button type="button" class="quiet" id="forget">Remove</button></div></div>
+      <div id="newwho">
+        <label><span>Streamer's Kick name or link</span><input id="slug" autocomplete="off"></label>
+        <label><span>Where their approval is saved</span><input id="proof" autocomplete="off"><small>For example: WhatsApp message, 12 Dec. Kept only in this browser.</small></label>
+        <label class="check"><input type="checkbox" id="okbox"><span>This streamer approved me posting their clips on YouTube</span></label>
       </div>
-      <div>
-        <h2>Before you post</h2>
-        <ul class="notes">
-          <li>Moments are found by sound alone, so quiet funny ones are missed. Watch every clip first.</li>
-          <li>A streamer's permission does not guarantee YouTube will pay you. Its <a href="https://support.google.com/youtube/answer/1311392">reused content rule</a> still applies, so add your own commentary or real editing.</li>
-          <li>Streamers cannot give you rights to the music playing on their stream.</li>
-        </ul>
+      <button class="go big" id="begin">Find moments</button>
+      <div id="loadbar" hidden><i></i></div><p class="dim" id="loadnote" role="status"></p>
+    </form>
+  </div>
+    <div id="editor" hidden>
+      <div id="picker">
+        <div class="row"><h2>Clips</h2><button id="search">Search again</button></div>
+        <div id="clist"></div>
+        <form class="row" id="addform"><label><span>Add a clip at</span><input id="addat" placeholder="1:23:45" autocomplete="off"></label><button>Add</button></form>
       </div>
-    </section>
-  </main>
-  <footer>Clip Desk is an independent project. It is not connected to Kick or YouTube.</footer>
-</div>
+
+      <div id="work">
+        <div class="stage"><video id="player" preload="auto" playsinline></video><div id="cambox" hidden></div><div id="draw" hidden></div></div>
+        <div id="trim">
+          <div id="track"><i id="range"></i><i id="head"></i>
+            <input type="range" id="tstart" step="0.1" aria-label="Clip start"><input type="range" id="tend" step="0.1" aria-label="Clip end"></div>
+          <div class="row">
+            <button id="playclip"><svg><use href="#i-play"/></svg><b>Play clip</b></button>
+            <label class="inline"><span>Start</span><input id="startt"></label><label class="inline"><span>End</span><input id="endt"></label>
+            <span class="dim" id="len"></span>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Clip settings" id="tabs">
+          <button role="tab" id="t-look" aria-controls="p-look">Look</button><button role="tab" id="t-caps" aria-controls="p-caps">Captions</button><button role="tab" id="t-voice" aria-controls="p-voice">Your voice</button>
+        </div>
+        <section role="tabpanel" id="p-look" aria-labelledby="t-look">
+          <label><span>Hook</span><input id="hook" maxlength="120" autocomplete="off"><small>Big text on screen for the first 4 seconds. Give people a reason to stay.</small></label>
+          <fieldset class="layouts"><legend>Layout</legend>
+            <label><input type="radio" name="layout" value="blur"><i class="l-blur"></i><span>Full picture</span></label>
+            <label><input type="radio" name="layout" value="crop"><i class="l-crop"></i><span>Zoomed in</span></label>
+            <label><input type="radio" name="layout" value="cam"><i class="l-cam"></i><span>Facecam on top</span></label>
+          </fieldset>
+          <p id="camrow"><button id="drawcam">Draw box around facecam</button></p>
+          <label id="focusrow"><span>Crop position, left to right</span><input type="range" id="focus" min="0" max="1" step="0.01"></label>
+        </section>
+        <section role="tabpanel" id="p-caps" aria-labelledby="t-caps" hidden>
+          <div class="row"><label><span>Spoken language</span><select id="lang"><option value="en">English</option><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="ar">Arabic</option><option value="es">Spanish</option></select></label><button id="auto">Write captions</button><button id="addcap">Add a line here</button></div>
+          <p class="dim">The first time, a speech model is downloaded: about 200 MB for English and 300 MB for other languages. Your video stays on this computer.</p>
+          <div id="caps"></div>
+        </section>
+        <section role="tabpanel" id="p-voice" aria-labelledby="t-voice" hidden>
+          <p>Say what you think about the moment. YouTube can refuse to pay channels that only repost clips, even with the streamer's approval.</p>
+          <div class="row"><button id="rec"><svg><use href="#i-mic"/></svg><b>Record voice</b></button><button id="delvoice">Remove</button></div>
+          <audio id="voice" controls></audio>
+          <p class="dim">Recordings are kept until you close this page.</p>
+          <label id="atrow"><span>Voice starts at (seconds into the clip)</span><input id="voiceat" type="number" min="0" max="180" step="0.5"></label>
+        </section>
+      </div>
+
+      <div id="result">
+        <div class="phone"><canvas id="live" width="540" height="960" role="img" aria-label="Live preview of the Short"></canvas><video id="out" controls playsinline hidden></video></div>
+        <p id="cnote" role="status"></p>
+        <div id="bar" hidden><i></i></div>
+        <button class="big" id="make">Make Short</button>
+        <div id="done" hidden>
+          <a class="btn go big" id="save">Download Short</a>
+          <label><span>Title</span><input id="title"></label><button id="ctitle">Copy title</button>
+          <label><span>Description</span><textarea id="desc" rows="5"></textarea></label><button id="cdesc">Copy description</button>
+          <p><a href="https://studio.youtube.com" target="_blank" rel="noopener">Upload in YouTube Studio</a></p>
+        </div>
+        <button class="quiet" id="drop2">Delete this clip</button>
+      </div>
+    </div>
+</main>
+<dialog id="ask"><form method="dialog"><h3 id="askt"></h3><p id="askp"></p>
+  <div id="askf"><label><span>Seconds per clip</span><input id="asklen" type="number" min="8" max="170" value="35"></label><label><span>Most clips to find</span><input id="askn" type="number" min="1" max="50" value="12"></label></div>
+  <div class="row"><button value="ok" class="go" id="askok"></button><button value="no" formnovalidate>Cancel</button></div></form></dialog>
+<div id="toast" role="alert" hidden></div>
+<script type="module" src="editor.js"></script>
 </body>
 </html>

@@ -2,9 +2,10 @@
 
 Turn Kick streams into YouTube Shorts, with the streamer's permission. Clip Desk finds the loud reactions in a stream, lets you edit each one with a live vertical preview, and saves a finished 1080×1920 video.
 
-It runs on your own Windows PC. There is no account and no monthly fee.
+There are two versions. Both are free and need no account.
 
-**[See the Clip Desk page](https://justathul.github.io/videoeditor/)**
+- **[Web editor](https://justathul.github.io/videoeditor/)**: nothing to install. Open a video file in Chrome or Edge and make Shorts in the browser. The video is never uploaded.
+- **Windows version**: also downloads Kick videos and records live streams. See [Install](#install).
 
 ![The Clip Desk editor](docs/screenshot.png)
 
@@ -20,7 +21,7 @@ Uploading is done by you in YouTube Studio.
 
 ## Install
 
-You need Windows, [Python 3.10 or newer](https://www.python.org/downloads/) and [FFmpeg](https://ffmpeg.org/download.html).
+For the Windows version you need Windows, [Python 3.10 or newer](https://www.python.org/downloads/) and [FFmpeg](https://ffmpeg.org/download.html).
 
 ```powershell
 winget install Gyan.FFmpeg
@@ -33,13 +34,19 @@ Then double-click `start.bat`. Clip Desk opens at http://127.0.0.1:5077.
 
 An NVIDIA graphics card is used for faster exports when there is one.
 
+## Web editor
+
+The files are in `docs` and are published to GitHub Pages on every push. It uses [Mediabunny](https://mediabunny.dev) (MPL-2.0, included in `docs/vendor`) to read and write video. Automatic captions load [Transformers.js](https://github.com/huggingface/transformers.js) and a Whisper model from the internet on first use, and then run on your computer.
+
+`docs/style.css` is a copy of `static/style.css`. Change both together.
+
 ## Good to know
 
 - Moments are found by sound alone. Quiet funny moments are missed, and loud game audio can be picked by mistake. Watch every clip before posting.
 - Permission from a streamer does not guarantee YouTube will pay you. Its [reused content rule](https://support.google.com/youtube/answer/1311392) applies even with permission, so add your own commentary or real editing.
 - A streamer cannot give you rights to music playing on their stream.
 - Your approvals, videos and finished Shorts stay in the `data` folder, which is never uploaded to GitHub.
-- Clip Desk only accepts connections from your own computer. It is not built to run as a public website.
+- The Windows version only accepts connections from your own computer. It is not built to run as a public website.
 
 ## Test
 

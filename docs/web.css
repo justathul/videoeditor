@@ -1,0 +1,19 @@
+/* Additions for the website. style.css is a copy of static/style.css */
+body{display:block}
+#top{display:flex;gap:20px;align-items:center;padding:12px 28px;background:var(--panel);border-bottom:1px solid var(--line)}
+#top h1{padding:0}#filename{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+main{padding:28px;max-width:1500px;margin:auto}
+#start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:center;max-width:1080px;margin:5vh auto 0}
+#start>div{display:grid;gap:16px}#start h2{font-size:clamp(32px,4.4vw,48px);line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+#start>div p{max-width:52ch}
+#newwho,#whorow{display:grid;gap:16px}#whorow .row{justify-content:space-between;align-items:center}
+#drop{position:relative;display:grid;gap:4px;place-content:center;text-align:center;min-height:130px;padding:16px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;background:var(--raise);overflow-wrap:anywhere}
+#drop:hover,#drop.over{border-color:var(--go)}#drop.has{border-style:solid;border-color:var(--go)}
+#drop input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}#drop:focus-within{outline:3px solid var(--go);outline-offset:2px}
+#loadbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}#loadbar i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#picker>.row{justify-content:space-between;align-items:center}
+#picker h2{font-size:20px}
+#make{background:var(--go);border-color:var(--go);color:var(--goink);font-weight:600}
+#done:not([hidden])~*{margin-top:0}
+@media(max-width:860px){main{padding:20px 16px 40px}#top{padding:10px 16px;gap:12px;flex-wrap:wrap}#filename{order:5;flex-basis:100%}#filename:empty{display:none}#top h1{flex:1}
+  #start{grid-template-columns:minmax(0,1fr);gap:28px;margin:0}}
